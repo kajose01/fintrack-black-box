@@ -1,0 +1,44 @@
+test=buggy started 2026-12-04T23:11:50Z
+== setup: baseline 90/10, canary candidate fintrack/app:v2
+inject: FAIL_RATE=0.6 on canary v2
+release-state: status=deploying candidate=fintrack/app:v2 last_good=fintrack/app:v1
+  state : deploying last_good=fintrack/app:v1
+  images: v1=fintrack/app:v1 v2=fintrack/app:v2
+  route : [{"destination":{"host":"account-service","subset":"v1"},"weight":90},{"destination":{"host":"account-service","subset":"v2"},"weight":10}]
+== warm-up: 60s of sustained traffic so Prometheus has samples
+== request split before guard (version read from response body)
+status codes:
+    100 200
+account-service served by: v1=93 v2=7
+== guard (120s window, threshold 5%)
+[23:13:13] canary v2: 71.25% 5xx (threshold 5%, 1.7777777777777777 req/s)
+THRESHOLD EXCEEDED -> failing open to v1
+ROLLBACK: stable image = fintrack/app:v1
+1/4 route 100% to v1
+virtualservice.networking.istio.io/account-service configured
+2/4 restore stable + canary images
+deployment.apps/account-service-v2 image updated
+3/4 wait for rollouts
+deployment "account-service-v1" successfully rolled out
+Waiting for deployment "account-service-v2" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "account-service-v2" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "account-service-v2" rollout to finish: 1 old replicas are pending termination...
+deployment "account-service-v2" successfully rolled out
+4/4 verify and record
+release-state: status=rolled-back candidate=fintrack/app:v1 last_good=fintrack/app:v1
+--- rollback verified ---
+stored last_good_image : fintrack/app:v1
+v1 deployed image      : fintrack/app:v1
+v2 deployed image      : fintrack/app:v1
+active traffic         : [{"destination":{"host":"account-service","subset":"v1"},"weight":100}]
+guard exit=1
+== state after guard
+  state : rolled-back last_good=fintrack/app:v1
+  images: v1=fintrack/app:v1 v2=fintrack/app:v1
+  route : [{"destination":{"host":"account-service","subset":"v1"},"weight":100}]
+== final request split
+status codes:
+    100 200
+account-service served by: v1=100 v2=0
+== RESULT (buggy): PASS
+== restoring baseline (stable v1, 90/10, FAIL_RATE removed)

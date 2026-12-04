@@ -1,0 +1,32 @@
+test=healthy started 2026-12-04T23:08:18Z
+== setup: baseline 90/10, canary candidate fintrack/app:v2
+release-state: status=deploying candidate=fintrack/app:v2 last_good=fintrack/app:v1
+  state : deploying last_good=fintrack/app:v1
+  images: v1=fintrack/app:v1 v2=fintrack/app:v2
+  route : [{"destination":{"host":"account-service","subset":"v1"},"weight":90},{"destination":{"host":"account-service","subset":"v2"},"weight":10}]
+== warm-up: 60s of sustained traffic so Prometheus has samples
+== request split before guard (version read from response body)
+status codes:
+    100 200
+account-service served by: v1=93 v2=7
+== guard (120s window, threshold 5%)
+[23:09:37] canary v2: 0.0% 5xx (threshold 5%, 0.511031617303975 req/s)
+[23:09:53] canary v2: 0.0% 5xx (threshold 5%, 0.6666666666666666 req/s)
+[23:10:08] canary v2: 0.0% 5xx (threshold 5%, 0.7999999999999999 req/s)
+[23:10:24] canary v2: 0.0% 5xx (threshold 5%, 0.8667629736637403 req/s)
+[23:10:39] canary v2: 0.0% 5xx (threshold 5%, 0.6888888888888888 req/s)
+[23:10:54] canary v2: 0.0% 5xx (threshold 5%, 0.5333333333333332 req/s)
+[23:11:10] canary v2: 0.0% 5xx (threshold 5%, 0.5778034579314636 req/s)
+[23:11:25] canary v2: 0.0% 5xx (threshold 5%, 0.5333333333333332 req/s)
+canary healthy for 120s (8 valid samples)
+guard exit=0
+== state after guard
+  state : deploying last_good=fintrack/app:v1
+  images: v1=fintrack/app:v1 v2=fintrack/app:v2
+  route : [{"destination":{"host":"account-service","subset":"v1"},"weight":90},{"destination":{"host":"account-service","subset":"v2"},"weight":10}]
+== final request split
+status codes:
+    100 200
+account-service served by: v1=91 v2=9
+== RESULT (healthy): PASS
+== restoring baseline (stable v1, 90/10, FAIL_RATE removed)
