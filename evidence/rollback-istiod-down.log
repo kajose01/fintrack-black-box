@@ -1,0 +1,67 @@
+test started 2026-12-04T21:27:26Z  OLD=fintrack/app:v1 NEW=fintrack/app:v2
+== T0 baseline: stable on OLD, 90/10 route
+error: timed out waiting for the condition
+  FAIL rollout v1
+error: timed out waiting for the condition
+  FAIL rollout v2
+  state=stable candidate=fintrack/app:v1 last_good=fintrack/app:v1
+  v1 image=fintrack/app:v1  v2 image=fintrack/app:v1  route: v1=90 v2=10
+  PASS T0 last_good (fintrack/app:v1)
+  PASS T0 route (v1=90 v2=10)
+== T1 FAILED DEPLOYMENT: candidate deployed, guard fails, pipeline post{failure} rolls back
+error: timed out waiting for the condition
+  FAIL rollout v1
+error: deployment "account-service-v2" exceeded its progress deadline
+  FAIL rollout v2
+  state=deploying candidate=fintrack/app:v2 last_good=fintrack/app:v1
+  v1 image=fintrack/app:v1  v2 image=fintrack/app:v2  route: v1=90 v2=10
+  PASS T1 state while deploying (deploying)
+  PASS T1 last_good unchanged (fintrack/app:v1)
+  promote exit=1 (non-zero expected, stub guard failed)
+Error from server (InternalError): error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"networking.istio.io/v1\",\"kind\":\"VirtualService\",\"metadata\":{\"annotations\":{},\"name\":\"account-service\",\"namespace\":\"fintrack\"},\"spec\":{\"hosts\":[\"account-service\"],\"http\":[{\"retries\":{\"attempts\":2,\"perTryTimeout\":\"1s\",\"retryOn\":\"5xx,reset,connect-failure,refused-stream\"},\"route\":[{\"destination\":{\"host\":\"account-service\",\"subset\":\"v1\"},\"weight\":100}],\"timeout\":\"3s\"}]}}\n"}},"spec":{"http":[{"retries":{"attempts":2,"perTryTimeout":"1s","retryOn":"5xx,reset,connect-failure,refused-stream"},"route":[{"destination":{"host":"account-service","subset":"v1"},"weight":100}],"timeout":"3s"}]}}
+to:
+Resource: "networking.istio.io/v1, Resource=virtualservices", GroupVersionKind: "networking.istio.io/v1, Kind=VirtualService"
+Name: "account-service", Namespace: "fintrack"
+for: "istio/rollback-v1-only.yaml": error when patching "istio/rollback-v1-only.yaml": Internal error occurred: failed calling webhook "validation.istio.io": failed to call webhook: Post "https://istiod.istio-system.svc:443/validate?timeout=10s": no endpoints available for service "istiod"
+  rollback exit=1
+  state=deploying candidate=fintrack/app:v2 last_good=fintrack/app:v1
+  v1 image=fintrack/app:v1  v2 image=fintrack/app:v2  route: v1=90 v2=10
+  FAIL T1 state: got 'deploying', expected 'rolled-back'
+  PASS T1 last_good (fintrack/app:v1)
+  PASS T1 v1 image (fintrack/app:v1)
+  FAIL T1 v2 image: got 'fintrack/app:v2', expected 'fintrack/app:v1'
+  FAIL T1 route: got 'v1=90 v2=10', expected 'v1=100'
+== T2 PROMOTION: guard passes (stub), stable converges to NEW
+error: timed out waiting for the condition
+  FAIL rollout v1
+error: deployment "account-service-v2" exceeded its progress deadline
+  FAIL rollout v2
+  promote exit=1 (0 expected)
+  state=deploying candidate=fintrack/app:v2 last_good=fintrack/app:v1
+  v1 image=fintrack/app:v1  v2 image=fintrack/app:v2  route: v1=90 v2=10
+  FAIL T2 state: got 'deploying', expected 'promoted'
+  FAIL T2 last_good: got 'fintrack/app:v1', expected 'fintrack/app:v2'
+  FAIL T2 v1 image: got 'fintrack/app:v1', expected 'fintrack/app:v2'
+  FAIL T2 route: got 'v1=90 v2=10', expected 'v1=100'
+== T3 ROLLBACK after promotion: restores last_good on both tracks
+Error from server (InternalError): error when applying patch:
+{"metadata":{"annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"apiVersion\":\"networking.istio.io/v1\",\"kind\":\"VirtualService\",\"metadata\":{\"annotations\":{},\"name\":\"account-service\",\"namespace\":\"fintrack\"},\"spec\":{\"hosts\":[\"account-service\"],\"http\":[{\"retries\":{\"attempts\":2,\"perTryTimeout\":\"1s\",\"retryOn\":\"5xx,reset,connect-failure,refused-stream\"},\"route\":[{\"destination\":{\"host\":\"account-service\",\"subset\":\"v1\"},\"weight\":100}],\"timeout\":\"3s\"}]}}\n"}},"spec":{"http":[{"retries":{"attempts":2,"perTryTimeout":"1s","retryOn":"5xx,reset,connect-failure,refused-stream"},"route":[{"destination":{"host":"account-service","subset":"v1"},"weight":100}],"timeout":"3s"}]}}
+to:
+Resource: "networking.istio.io/v1, Resource=virtualservices", GroupVersionKind: "networking.istio.io/v1, Kind=VirtualService"
+Name: "account-service", Namespace: "fintrack"
+for: "istio/rollback-v1-only.yaml": error when patching "istio/rollback-v1-only.yaml": Internal error occurred: failed calling webhook "validation.istio.io": failed to call webhook: Post "https://istiod.istio-system.svc:443/validate?timeout=10s": no endpoints available for service "istiod"
+  rollback exit=1
+  state=deploying candidate=fintrack/app:v2 last_good=fintrack/app:v1
+  v1 image=fintrack/app:v1  v2 image=fintrack/app:v2  route: v1=90 v2=10
+  FAIL T3 state: got 'deploying', expected 'rolled-back'
+  FAIL T3 last_good: got 'fintrack/app:v1', expected 'fintrack/app:v2'
+  FAIL T3 v1 image: got 'fintrack/app:v1', expected 'fintrack/app:v2'
+  PASS T3 v2 image (fintrack/app:v2)
+  FAIL T3 route: got 'v1=90 v2=10', expected 'v1=100'
+== T4 MISSING STATE: rollback must refuse to guess
+  PASS T4 exit code non-zero (yes)
+  state re-created: stable/fintrack/app:v2
+== RESULT: FAIL (17 checks)
+== restoring replicas (v1=0 v2=0)
+exit=1

@@ -4,3 +4,6 @@
 __pycache__/
 jenkins/.env
 istio-dl/
+
+# Keep evidence logs (referenced by README)
+!evidence/*.log
