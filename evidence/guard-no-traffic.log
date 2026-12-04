@@ -1,0 +1,19 @@
+[22:04:00] UNKNOWN (1/3): total-rate query failed or empty (rc=3)
+[22:04:15] UNKNOWN (2/3): total-rate query failed or empty (rc=3)
+[22:04:30] UNKNOWN (3/3): total-rate query failed or empty (rc=3)
+MONITORING UNAVAILABLE -> cannot prove canary is healthy, failing open to v1
+ROLLBACK: stable image = fintrack/app:v1
+1/4 route 100% to v1
+virtualservice.networking.istio.io/account-service configured
+2/4 restore stable + canary images
+3/4 wait for rollouts
+deployment "account-service-v1" successfully rolled out
+deployment "account-service-v2" successfully rolled out
+4/4 verify and record
+release-state: status=rolled-back candidate=fintrack/app:v1 last_good=fintrack/app:v1
+--- rollback verified ---
+stored last_good_image : fintrack/app:v1
+v1 deployed image      : fintrack/app:v1
+v2 deployed image      : fintrack/app:v1
+active traffic         : [{"destination":{"host":"account-service","subset":"v1"},"weight":100}]
+exit=2

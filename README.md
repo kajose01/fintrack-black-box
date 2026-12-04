@@ -71,3 +71,24 @@ Istio has no "5 failures per 60 s window" primitive; the circuit breaker uses `c
 
 The full written evidence for every phase is in the Word document:
 [EVIDENCE.docx](docs/EVIDENCE.docx)
+
+## Release state and rollback consistency
+
+**Invariant:** `release-state.last_good_image` is the image of the *stable track*: Deployment `account-service-v1`, which is VirtualService subset `v1`. The canary track (`account-service-v2`) is the candidate only.
+
+| Event | Script | Stored `last_good_image` | v1 image | v2 image | Traffic |
+|---|---|---|---|---|---|
+| Canary deployed | Jenkins deploy stage | unchanged | unchanged | candidate | 90/10 |
+| Failed deployment | `rollback.sh --if-deploying` | unchanged | last good | last good | 100% v1 |
+| Promotion | `promote.sh` (25%, 50%, converge) | candidate | candidate | candidate | 100% v1 |
+| Manual rollback | `rollback.sh` | unchanged | last good | last good | 100% v1 |
+
+`rollback.sh` refuses to run if `last_good_image` is missing (no guessed tag), waits for both rollouts, then verifies and prints the stored image, both deployed images and the live route. It exits non-zero on any mismatch.
+
+**Status: Executed.** `scripts/release-state-test.sh` covers failed deployment, promotion, rollback and missing state. Output: `evidence/release-state-test.log` (PASS, exit 0).
+
+**Limitations (observed or by design):**
+- The canary guard is stubbed in this test (`GUARD_CMD`), so it verifies state logic only. The real guard is tested separately.
+- `fintrack/app:v1` and `:v2` have the same image digest here, so the test verifies state transitions, not application differences.
+- Rollback needs a healthy Istio control plane. With istiod scaled to 0 the route change was rejected by the validation webhook and `rollback.sh` exited non-zero rather than reporting success: `evidence/rollback-istiod-down.log`.
+- Before the fix, the stored state said `rolled-back` while the live route was still 90/10 with no v2 pods (a mismatch observed on this cluster).
