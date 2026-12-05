@@ -92,3 +92,30 @@ The full written evidence for every phase is in the Word document:
 - `fintrack/app:v1` and `:v2` have the same image digest here, so the test verifies state transitions, not application differences.
 - Rollback needs a healthy Istio control plane. With istiod scaled to 0 the route change was rejected by the validation webhook and `rollback.sh` exited non-zero rather than reporting success: `evidence/rollback-istiod-down.log`.
 - Before the fix, the stored state said `rolled-back` while the live route was still 90/10 with no v2 pods (a mismatch observed on this cluster).
+
+## Evidence and verification status
+
+Status key: **Executed** = run on this cluster, output saved in `evidence/`. **Simulated** = stubbed or lab-only behavior. **Not executed** = design and configuration only.
+
+| Area | Claim | Status | Evidence |
+|---|---|---|---|
+| Rollback and release state | `last_good_image` always refers to the stable track (v1). Rollback routes 100% to v1, restores both Deployments, and verifies image and route. | Executed | `evidence/release-state-test.log`, `evidence/rollback-run.log` |
+| Release-state transitions | State after failed deploy, promotion, rollback, and missing state (rollback refuses to guess) | Executed (guard stubbed in the test) | `evidence/release-state-test.log` |
+| Canary guard, buggy canary | 58.7% 5xx detected, guard exit 1, rollback to 100% v1 | Executed | `evidence/guard-buggy.log` |
+| Canary guard, healthy canary | 0.0% 5xx across 8 samples, exit 0 | Executed | `evidence/guard-healthy.log` |
+| Canary guard, monitoring down | Prometheus scaled to 0: guard exits 2 and rolls back (unknown is never treated as healthy) | Executed | `evidence/guard-prometheus-down.log` |
+| Traffic split | `test-traffic.sh` counts v1/v2 from the response body; observed about 91/9 for a 90/10 route | Executed | `evidence/guard-*.log` |
+| Manifest validator | 10% and 25% canary pass; 100% canary rejected (v2 weight above 25) | Executed | `evidence/validator-allowed.log`, `validator-25.log`, `validator-rejected.log` |
+| STRICT mTLS | In-mesh request returned HTTP 200; plain request from a pod without a sidecar got "connection reset by peer", consistent with STRICT mTLS | Executed | `evidence/mtls-in-mesh-ok.log`, `mtls-external-rejected.log`, `peerauth.log` |
+| MongoDB recovery | Crash loop (`chown ... Permission denied`, exit 2). Fixed with `runAsUser/runAsGroup/fsGroup: 999` and a `startupProbe`. PVC stayed Bound. | Executed | `evidence/mongo-before-fix.*`, `mongo-after-fix.txt` |
+| OOMKilled, ImagePullBackOff, Pending, canary mislabel | Broken manifests in `broken/` with fixes | Not re-executed (manifests and fixes provided) | `broken/` |
+| Jenkins pipeline | Stages, timeouts, approval, rollback logic | Not executed (design only; no Jenkins instance was run) | `Jenkinsfile`, `jenkins/` |
+| Branch protection and required checks | Hooks, CI secret scan, CODEOWNERS | Configuration only; live GitHub settings not verified | `scripts/protect-branch.sh`, `.github/` |
+| Jaeger latency diagnosis | Payment-service latency identified from a trace | Not independently evidenced here | README description |
+
+## Behavior notes
+- **Validator:** scans `istio/` and `k8s/`. It rejects a v2 weight above 25, missing timeout or retries, non-STRICT mesh mTLS, missing resource limits, unpinned image tags, and payment-service without outlier detection.
+- **Guard with Prometheus unreachable:** queries time out. The guard exits 2 and rolls back, either after 3 unknown samples or at the end of the window with no valid samples.
+- **MongoDB storage:** `local-path` stores data on the node's disk. There is no replication, so data is lost if the node is lost. No backup was tested.
+- **Secrets:** if a secret is ever committed, removing it is not enough. Rotate it.
+- **Capacity:** all workloads share one 2-CPU EC2 node (k3s), so resource limits were chosen for that node.

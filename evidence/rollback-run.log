@@ -1,0 +1,16 @@
+== rollback Fri Dec  4 23:47:54 UTC 2026
+ROLLBACK: stable image = fintrack/app:v2
+1/4 route 100% to v1
+virtualservice.networking.istio.io/account-service unchanged
+2/4 restore stable + canary images
+3/4 wait for rollouts
+deployment "account-service-v1" successfully rolled out
+deployment "account-service-v2" successfully rolled out
+4/4 verify and record
+release-state: status=rolled-back candidate=fintrack/app:v2 last_good=fintrack/app:v2
+--- rollback verified ---
+stored last_good_image : fintrack/app:v2
+v1 deployed image      : fintrack/app:v2
+v2 deployed image      : fintrack/app:v2
+active traffic         : [{"destination":{"host":"account-service","subset":"v1"},"weight":100}]
+exit=0

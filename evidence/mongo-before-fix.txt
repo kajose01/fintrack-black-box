@@ -1,0 +1,79 @@
+Name:             mongo-0
+Namespace:        fintrack
+Priority:         0
+Service Account:  default
+Node:             ip-172-31-27-20/172.31.27.20
+Start Time:       Fri, 04 Dec 2026 21:47:37 +0000
+Labels:           app=mongo
+                  apps.kubernetes.io/pod-index=0
+                  controller-revision-hash=mongo-55959fbbff
+                  statefulset.kubernetes.io/pod-name=mongo-0
+Annotations:      sidecar.istio.io/inject: false
+Status:           Running
+IP:               10.42.0.42
+IPs:
+  IP:           10.42.0.42
+Controlled By:  StatefulSet/mongo
+Containers:
+  mongo:
+    Container ID:  containerd://0bbff4855a0e966dd7c270b903b4fc090ea284ed9e7c679b064e2fafe95546df
+    Image:         mongo:7
+    Image ID:      docker.io/library/mongo@sha256:1f995ad6fdb93244a1addab1b58f934a0bc2f5643c38e02f5e9d7f0c7d227a7b
+    Port:          27017/TCP
+    Host Port:     0/TCP
+    Args:
+      --wiredTigerCacheSizeGB
+      0.25
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    2
+      Started:      Fri, 04 Dec 2026 23:55:17 +0000
+      Finished:     Fri, 04 Dec 2026 23:56:37 +0000
+    Ready:          False
+    Restart Count:  37
+    Limits:
+      cpu:     1
+      memory:  768Mi
+    Requests:
+      cpu:      100m
+      memory:   384Mi
+    Liveness:   tcp-socket :27017 delay=30s timeout=1s period=20s successThreshold=1 failureThreshold=3
+    Readiness:  tcp-socket :27017 delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment:
+      MONGO_INITDB_ROOT_USERNAME:  <set to the key 'username' in secret 'mongo-credentials'>  Optional: false
+      MONGO_INITDB_ROOT_PASSWORD:  <set to the key 'password' in secret 'mongo-credentials'>  Optional: false
+    Mounts:
+      /data/db from data (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qzcsx (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  data-mongo-0
+    ReadOnly:   false
+  kube-api-access-qzcsx:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                    From     Message
+  ----     ------     ----                   ----     -------
+  Warning  Unhealthy  40m (x83 over 130m)    kubelet  spec.containers{mongo}: Liveness probe failed: dial tcp 10.42.0.42:27017: connect: connection refused
+  Warning  Unhealthy  10m (x302 over 130m)   kubelet  spec.containers{mongo}: Readiness probe failed: dial tcp 10.42.0.42:27017: connect: connection refused
+  Normal   Killing    9m26s (x36 over 129m)  kubelet  spec.containers{mongo}: Container mongo failed liveness probe, will be restarted
+  Warning  BackOff    5m35s (x87 over 121m)  kubelet  spec.containers{mongo}: Back-off restarting failed container mongo in pod mongo-0_fintrack(275d663e-0e8d-47e7-b74e-be9f72951cf1)
+  Normal   Pulled     4m24s (x37 over 130m)  kubelet  spec.containers{mongo}: Container image "mongo:7" already present on machine and can be accessed by the pod
