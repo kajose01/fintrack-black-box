@@ -1,4 +1,4 @@
-test=healthy started 2026-12-04T23:08:18Z
+test=healthy started 2026-12-04T23:51:19Z
 == setup: baseline 90/10, canary candidate fintrack/app:v2
 release-state: status=deploying candidate=fintrack/app:v2 last_good=fintrack/app:v1
   state : deploying last_good=fintrack/app:v1
@@ -8,16 +8,16 @@ release-state: status=deploying candidate=fintrack/app:v2 last_good=fintrack/app
 == request split before guard (version read from response body)
 status codes:
     100 200
-account-service served by: v1=93 v2=7
+account-service served by: v1=91 v2=9
 == guard (120s window, threshold 5%)
-[23:09:37] canary v2: 0.0% 5xx (threshold 5%, 0.511031617303975 req/s)
-[23:09:53] canary v2: 0.0% 5xx (threshold 5%, 0.6666666666666666 req/s)
-[23:10:08] canary v2: 0.0% 5xx (threshold 5%, 0.7999999999999999 req/s)
-[23:10:24] canary v2: 0.0% 5xx (threshold 5%, 0.8667629736637403 req/s)
-[23:10:39] canary v2: 0.0% 5xx (threshold 5%, 0.6888888888888888 req/s)
-[23:10:54] canary v2: 0.0% 5xx (threshold 5%, 0.5333333333333332 req/s)
-[23:11:10] canary v2: 0.0% 5xx (threshold 5%, 0.5778034579314636 req/s)
-[23:11:25] canary v2: 0.0% 5xx (threshold 5%, 0.5333333333333332 req/s)
+[23:52:44] canary v2: 0.0% 5xx (threshold 5%, 0.5333333333333332 req/s)
+[23:52:59] canary v2: 0.0% 5xx (threshold 5%, 0.6444444444444444 req/s)
+[23:53:14] canary v2: 0.0% 5xx (threshold 5%, 0.6888888888888888 req/s)
+[23:53:30] canary v2: 0.0% 5xx (threshold 5%, 0.5333333333333332 req/s)
+[23:53:45] canary v2: 0.0% 5xx (threshold 5%, 0.4888888888888888 req/s)
+[23:54:00] canary v2: 0.0% 5xx (threshold 5%, 0.4444444444444444 req/s)
+[23:54:16] canary v2: 0.0% 5xx (threshold 5%, 0.4888888888888888 req/s)
+[23:54:31] canary v2: 0.0% 5xx (threshold 5%, 0.4888888888888888 req/s)
 canary healthy for 120s (8 valid samples)
 guard exit=0
 == state after guard
@@ -27,6 +27,6 @@ guard exit=0
 == final request split
 status codes:
     100 200
-account-service served by: v1=91 v2=9
+account-service served by: v1=92 v2=8
 == RESULT (healthy): PASS
 == restoring baseline (stable v1, 90/10, FAIL_RATE removed)

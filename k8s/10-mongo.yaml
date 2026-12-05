@@ -26,6 +26,7 @@ spec:
             podAffinityTerm:
               topologyKey: kubernetes.io/hostname
               labelSelector: {matchLabels: {app: mongo}}
+      securityContext: {runAsUser: 999, runAsGroup: 999, fsGroup: 999}
       containers:
       - name: mongo
         image: mongo:7
@@ -39,6 +40,7 @@ spec:
         resources:
           requests: {cpu: 100m, memory: 384Mi}
           limits: {cpu: "1", memory: 768Mi}
+        startupProbe: {tcpSocket: {port: 27017}, periodSeconds: 10, failureThreshold: 60}
         readinessProbe: {tcpSocket: {port: 27017}, initialDelaySeconds: 10, periodSeconds: 10}
         livenessProbe: {tcpSocket: {port: 27017}, initialDelaySeconds: 30, periodSeconds: 20}
         volumeMounts: [{name: data, mountPath: /data/db}]

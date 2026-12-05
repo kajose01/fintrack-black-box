@@ -1,4 +1,5 @@
-test started 2026-12-04T21:47:38Z  OLD=fintrack/app:v1 NEW=fintrack/app:v2
+== rollback test Fri Dec  4 23:46:49 UTC 2026
+test started 2026-12-04T23:46:49Z  OLD=fintrack/app:v1 NEW=fintrack/app:v2
 == T0 baseline: stable on OLD, 90/10 route
   state=stable candidate=fintrack/app:v1 last_good=fintrack/app:v1
   v1 image=fintrack/app:v1  v2 image=fintrack/app:v1  route: v1=90 v2=10
@@ -39,5 +40,5 @@ test started 2026-12-04T21:47:38Z  OLD=fintrack/app:v1 NEW=fintrack/app:v2
   PASS T4 exit code non-zero (yes)
   state re-created: stable/fintrack/app:v2
 == RESULT: PASS
-== restoring replicas (v1=0 v2=0)
+== restoring replicas (v1=1 v2=1)
 exit=0

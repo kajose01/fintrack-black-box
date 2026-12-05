@@ -1,0 +1,2 @@
+❌ policy violations:
+ - istio/30-routing.yaml: account-service: canary v2 weight 100 > 25 (use scripts/promote.sh with the guard)

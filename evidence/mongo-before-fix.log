@@ -1,0 +1,2 @@
+chown: cannot dereference '/proc/1/fd/1': Permission denied
+chown: cannot dereference '/proc/1/fd/2': Permission denied

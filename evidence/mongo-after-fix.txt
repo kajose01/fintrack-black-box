@@ -1,0 +1,10 @@
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/account-service-v1-67df746fd8-62t6p   2/2     Running   0          11m
+pod/account-service-v2-59956dc74f-6fzgz   2/2     Running   0          7m39s
+pod/frontend-v1-76fb47c99b-4whtn          2/2     Running   0          56m
+pod/mongo-0                               1/1     Running   0          99s
+pod/payment-service-v1-764784fb76-l9l7p   2/2     Running   0          56m
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-mongo-0   Bound    pvc-0de57b95-cdd1-4cc2-83b1-707833e152db   2Gi        RWO            local-path     <unset>                 56d
+{ ok: 1 }
