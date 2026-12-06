@@ -149,8 +149,8 @@ Missing monitoring data is treated as unknown, not healthy. Three consecutive un
 
 Reproduce with `scripts/guard-test.sh healthy|buggy`.
 
-**Observed:** in the buggy run the guard measured 71.25% 5xx on v2 and rolled back; the final split was v1=100 v2=0. All 100 client requests returned HTTP 200 before and after, because the route retries 5xx twice. A failing canary can therefore be invisible to clients and visible only in server-side metrics, which is why the guard reads destination metrics.
+**Observed:** in the buggy run the guard measured 58.7% 5xx on v2 and rolled back; the final split was v1=100 v2=0. All 100 client requests returned HTTP 200 before and after, because the route retries 5xx twice. A failing canary can therefore be invisible to clients and visible only in server-side metrics, which is why the guard reads destination metrics.
 
-**Hypothesis (not tested):** the measured 71.25% is higher than the configured 60% because each retry attempt is counted in the destination metrics.
+**Hypothesis (not tested):** the measured 58.7% is higher than the configured 60% because each retry attempt is counted in the destination metrics.
 
 **Limits:** `:v1` and `:v2` share one image digest here, so the bug is injected with the env var `FAIL_RATE`, which rollback does not undo (`guard-test.sh` removes it). The guard needs at least 0.1 req/s. Rollback needs a healthy istiod (`evidence/rollback-istiod-down.log`).
