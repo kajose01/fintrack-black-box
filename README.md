@@ -110,7 +110,7 @@ Status key: **Executed** = run on this cluster, output saved in `evidence/`. **S
 | MongoDB recovery | Crash loop (`chown ... Permission denied`, exit 2). Fixed with `runAsUser/runAsGroup/fsGroup: 999` and a `startupProbe`. PVC stayed Bound. | Executed | `evidence/mongo-before-fix.*`, `mongo-after-fix.txt` |
 | OOMKilled, ImagePullBackOff, Pending, canary mislabel | Broken manifests in `broken/` with fixes | Not re-executed (manifests and fixes provided) | `broken/` |
 | Jenkins pipeline | Stages, timeouts, approval, rollback logic | Not executed (design only; no Jenkins instance was run) | `Jenkinsfile`, `jenkins/` |
-| Branch protection and required checks | Hooks, CI secret scan, CODEOWNERS | Configuration only; live GitHub settings not verified | `scripts/protect-branch.sh`, `.github/` |
+| Branch protection and required checks | `main` requires a PR; required checks `secret-scan` and `validate`; branch must be up to date; no admin bypass | Executed (live settings checked on GitHub; see Git hygiene section) | `evidence/branch-protection-push-rejected.log`, `evidence/secret-bypass-test.log` |
 | Jaeger latency diagnosis | Payment-service latency identified from a trace | Not independently evidenced here | README description |
 
 ## Behavior notes
@@ -119,3 +119,38 @@ Status key: **Executed** = run on this cluster, output saved in `evidence/`. **S
 - **MongoDB storage:** `local-path` stores data on the node's disk. There is no replication, so data is lost if the node is lost. No backup was tested.
 - **Secrets:** if a secret is ever committed, removing it is not enough. Rotate it.
 - **Capacity:** all workloads share one 2-CPU EC2 node (k3s), so resource limits were chosen for that node.
+
+## Git hygiene and release controls
+
+**Layers.** Local hooks (`pre-commit`, `pre-push`) run `scripts/secret-scan.sh`. CI runs the same script as the required check `secret-scan`, scanning only the lines added by the pull request (`--range origin/main...HEAD`). It does not scan older history.
+
+**Branch protection on `main`:**
+- A pull request is required; a direct push was rejected (`evidence/branch-protection-push-rejected.log`).
+- Required status checks: `secret-scan` and `validate` (workflow `pr-checks`).
+- The branch must be up to date before merging.
+- "Do not allow bypassing" is on, so administrators are bound too. Force pushes and deletions are off.
+
+**Status: Executed.** A deliberately fake value was committed with `git commit --no-verify` and pushed with `git push --no-verify` on a throwaway branch (PR #9, closed unmerged). The local hooks blocked the normal commit and push; with both skipped, `secret-scan` failed in 4s as a Required check, `validate` passed, and "Merge pull request" was disabled. Log: `evidence/secret-bypass-test.log` (steps 1-4 captured; 5-7 transcribed and marked as such).
+
+**If a secret is committed:** rotate or revoke the credential first, then remove it from the repository. Removing it from history does not make it safe again.
+
+**Limits.** The CI scan covers added lines only; the regex patterns can miss unusual formats; the fake test value stays visible in the closed PR #9.
+
+## Canary guard behaviour
+
+Missing monitoring data is treated as unknown, not healthy. Three consecutive unknown samples roll back and exit 2.
+
+| Test | Guard exit | Evidence | Status |
+|---|---|---|---|
+| Prometheus unreachable | 2, rollback verified | `evidence/guard-prom-down.log` | Executed |
+| No traffic / no data | 2, rollback verified | `evidence/guard-no-traffic.log` | Executed |
+| Healthy canary | 0, state stays `deploying` | `evidence/guard-healthy.log` | Executed |
+| Buggy canary (`FAIL_RATE=0.6` on v2) | 1, rolled back to 100% v1 | `evidence/guard-buggy.log` | Executed |
+
+Reproduce with `scripts/guard-test.sh healthy|buggy`.
+
+**Observed:** in the buggy run the guard measured 71.25% 5xx on v2 and rolled back; the final split was v1=100 v2=0. All 100 client requests returned HTTP 200 before and after, because the route retries 5xx twice. A failing canary can therefore be invisible to clients and visible only in server-side metrics, which is why the guard reads destination metrics.
+
+**Hypothesis (not tested):** the measured 71.25% is higher than the configured 60% because each retry attempt is counted in the destination metrics.
+
+**Limits:** `:v1` and `:v2` share one image digest here, so the bug is injected with the env var `FAIL_RATE`, which rollback does not undo (`guard-test.sh` removes it). The guard needs at least 0.1 req/s. Rollback needs a healthy istiod (`evidence/rollback-istiod-down.log`).
