@@ -153,3 +153,10 @@ Reproduce with `scripts/guard-test.sh healthy|buggy`.
 
 
 **Limits:** `:v1` and `:v2` share one image digest here, so the bug is injected with the env var `FAIL_RATE`, which rollback does not undo (`guard-test.sh` removes it). The guard needs at least 0.1 req/s. Rollback needs a healthy istiod (`evidence/rollback-istiod-down.log`).
+
+## Screenshots: git hygiene evidence
+
+- Branch protection rule, required checks `secret-scan` and `validate`: `docs/screenshots/branch-protection-1.png`
+- Branch protection rule, no bypass, force pushes and deletions off: `docs/screenshots/branch-protection-2.png`
+- Required check `secret-scan` failing on PR #9 (fake value, hooks bypassed): `docs/screenshots/ci-secret-scan-blocked.png`
+- Merge button disabled while the required check fails: `docs/screenshots/pr-merge-blocked.png`
