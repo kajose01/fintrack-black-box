@@ -1,0 +1,17 @@
+# mongo persistence 2026-12-07T09:03:46Z
+== before
+UID: 40c9fd85-7b3d-4dba-a12c-3c372a27bd9a
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-mongo-0   Bound    pvc-0de57b95-cdd1-4cc2-83b1-707833e152db   2Gi        RWO            local-path     <unset>                 58d
+insert acknowledged:
+true
+pod "mongo-0" deleted from fintrack namespace
+pod/mongo-0 condition met
+== after
+UID: 3601aa41-25b4-4429-abf5-11a9f7b77a5c
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-mongo-0   Bound    pvc-0de57b95-cdd1-4cc2-83b1-707833e152db   2Gi        RWO            local-path     <unset>                 58d
+marker read back:
+{"_id":"marker-1","t":"2026-12-07T09:03:47.134Z"}
+== cleanup, test database dropped:
+1
