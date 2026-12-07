@@ -1,0 +1,9 @@
+# jaeger query 2026-12-07T10:01:57Z
+warning: couldn't attach to pod/jq-5055, falling back to streaming logs: Internal error occurred: Internal error occurred: error attaching to container: failed to load task: no running task found: not found
+traces returned: 50
+end-to-end ms: median=58.5 max=67.9
+span duration by service (ms): count median p95 max
+  istio-ingressgateway.istio-system              100     58.3     60.8     67.8
+  frontend.fintrack                              100     56.6     59.8     65.4
+  account-service.fintrack                       100     53.4     55.9     57.5
+  payment-service.fintrack                        50     51.2     51.9     52.4
