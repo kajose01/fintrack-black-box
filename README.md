@@ -177,3 +177,11 @@ Run with `scripts/failure-scenarios.sh capacity|misroute|imagepull|oom|pending`.
 ### Requests and limits against the EC2 node (`evidence/failure-capacity.log`)
 
 The node has 2 CPU and about 7.6 GiB memory allocatable. At capture time CPU requests were 1720m (86%) and memory requests 2508Mi (32%); CPU limits totalled 362% (overcommitted) and memory limits 60%. Live use was 175m CPU (8%) and 4103Mi memory (52%). CPU requests are the scheduling constraint, with about 280m free; each extra pod must fit there. Overcommitted CPU limits mean contention causes throttling, not eviction. This is a single-node lab, not a sizing recommendation.
+
+## MongoDB storage and scheduling
+
+- **Binding:** `data-mongo-0` is Bound (2Gi, RWO, StorageClass `local-path`) and `mongo-0` is scheduled and Running. Before and after evidence for the Pending failure: `evidence/failure-pending.log`.
+- **Persistence (tested):** a marker document survived deleting `mongo-0` (new pod UID, same PVC): `evidence/mongo-persistence.log`.
+- **What `local-path` is:** the k3s default provisioner stores each volume as a directory on the node's disk. It gives pod-level persistence only.
+- **Limits:** it does not survive loss of the node or its disk. The `local-path` class has reclaim policy `Delete`, so deleting the PVC also deletes the data. Data is bound to one node, so a pod cannot move to another node and keep its data.
+- **Backups:** none are configured for MongoDB in this project. For anything beyond a lab, take regular `mongodump` backups off the node and consider storage with node-failure protection.
