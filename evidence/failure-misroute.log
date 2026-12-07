@@ -1,0 +1,35 @@
+# misroute 2026-12-07T08:33:51Z
+
+== BEFORE: apply broken/canary-misrouted.yaml (100% to subset v2, subset selects label v2-canary)
+virtualservice.networking.istio.io/account-service configured
+destinationrule.networking.istio.io/account-service configured
+
+== pod labels
+NAME                                  READY   STATUS    RESTARTS      AGE    LABELS
+account-service-v1-67df746fd8-62t6p   2/2     Running   2 (10h ago)   2d8h   app=account-service,pod-template-hash=67df746fd8,security.istio.io/tlsMode=istio,service.istio.io/canonical-name=account-service,service.istio.io/canonical-revision=v1,version=v1
+account-service-v2-59956dc74f-6fzgz   2/2     Running   2 (10h ago)   2d8h   app=account-service,pod-template-hash=59956dc74f,security.istio.io/tlsMode=istio,service.istio.io/canonical-name=account-service,service.istio.io/canonical-revision=v2,version=v2
+
+== symptom: traffic
+status codes:
+     20 503
+account-service served by: v1=0 v2=0
+
+== istioctl analyze
+Error [IST0173] (DestinationRule fintrack/account-service) The Subset v2 defined in the DestinationRule does not select any pods. Which may lead to 503 UH (NoHealthyUpstream).
+Info [IST0135] (Pod fintrack/mongo-0) Annotation "sidecar.istio.io/inject" has been deprecated in favor of the "sidecar.istio.io/inject" label and may not work in future Istio versions.
+Error: Analyzers found issues when analyzing namespace: fintrack.
+See https://istio.io/v1.31/docs/reference/config/analysis for more information about causes and resolutions.
+
+== FIX: kubectl apply -f istio/30-routing.yaml
+virtualservice.networking.istio.io/frontend unchanged
+virtualservice.networking.istio.io/account-service configured
+destinationrule.networking.istio.io/account-service configured
+virtualservice.networking.istio.io/payment-service unchanged
+destinationrule.networking.istio.io/payment-service unchanged
+destinationrule.networking.istio.io/frontend unchanged
+
+== AFTER: traffic
+status codes:
+     30 200
+account-service served by: v1=26 v2=4
+route: [{"destination":{"host":"account-service","subset":"v1"},"weight":90},{"destination":{"host":"account-service","subset":"v2"},"weight":10}]

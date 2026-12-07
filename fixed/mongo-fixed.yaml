@@ -1,0 +1,32 @@
+# Fix for broken/mongo-pending.yaml: existing StorageClass (local-path), PREFERRED anti-affinity, non-root uid 999 (as in the real mongo fix).
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: mongo-fixed, namespace: fintrack}
+spec:
+  serviceName: mongodb
+  replicas: 2
+  selector: {matchLabels: {app: mongo-fixed}}
+  template:
+    metadata:
+      labels: {app: mongo-fixed}
+      annotations: {sidecar.istio.io/inject: "false"}
+    spec:
+      securityContext: {runAsUser: 999, runAsGroup: 999, fsGroup: 999}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {app: mongo-fixed}}
+      containers:
+      - name: mongo
+        image: mongo:7
+        resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 500m, memory: 512Mi}}
+        volumeMounts: [{name: data, mountPath: /data/db}]
+  volumeClaimTemplates:
+  - metadata: {name: data}
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: local-path
+      resources: {requests: {storage: 1Gi}}

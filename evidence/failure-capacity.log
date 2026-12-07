@@ -1,0 +1,25 @@
+# capacity 2026-12-07T08:33:51Z
+
+== node allocatable and allocated
+Allocatable:
+  cpu:                2
+  ephemeral-storage:  38403587452
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  memory:             7961972Ki
+  pods:               110
+System Info:
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                1720m (86%)   7250m (362%)
+  memory             2508Mi (32%)  4714Mi (60%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+Events:              <none>
+
+== live usage
+NAME              CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+ip-172-31-27-20   175m         8%       4103Mi          52%         

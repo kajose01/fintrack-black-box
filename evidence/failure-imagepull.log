@@ -1,0 +1,39 @@
+# imagepull 2026-12-07T08:24:32Z
+
+== BEFORE: apply broken/imagepull-account-v3.yaml (image fintrack/app:v2.0.1-typo)
+deployment.apps/account-service-v3 created
+NAME                                READY   STATUS         RESTARTS   AGE
+account-service-v3-5fcc6584-fnpn5   1/2     ErrImagePull   0          40s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  40s                default-scheduler  Successfully assigned fintrack/account-service-v3-5fcc6584-fnpn5 to ip-172-31-27-20
+  Normal   Pulled     40s                kubelet            spec.initContainers{istio-init}: Container image "docker.io/istio/proxyv2:1.31.1" already present on machine and can be accessed by the pod
+  Normal   Created    40s                kubelet            spec.initContainers{istio-init}: Container created
+  Normal   Started    40s                kubelet            spec.initContainers{istio-init}: Container started
+  Normal   Pulled     39s                kubelet            spec.initContainers{istio-proxy}: Container image "docker.io/istio/proxyv2:1.31.1" already present on machine and can be accessed by the pod
+  Normal   Created    39s                kubelet            spec.initContainers{istio-proxy}: Container created
+  Normal   Started    39s                kubelet            spec.initContainers{istio-proxy}: Container started
+  Normal   Pulling    23s (x2 over 37s)  kubelet            spec.containers{app}: Pulling image "fintrack/app:v2.0.1-typo"
+  Warning  Failed     23s (x2 over 37s)  kubelet            spec.containers{app}: Failed to pull image "fintrack/app:v2.0.1-typo": failed to pull and unpack image "docker.io/fintrack/app:v2.0.1-typo": failed to resolve reference "docker.io/fintrack/app:v2.0.1-typo": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     23s (x2 over 37s)  kubelet            spec.containers{app}: Error: ErrImagePull
+  Normal   BackOff    9s (x2 over 36s)   kubelet            spec.containers{app}: Back-off pulling image "fintrack/app:v2.0.1-typo"
+  Warning  Failed     9s (x2 over 36s)   kubelet            spec.containers{app}: Error: ImagePullBackOff
+Waiting for deployment "account-service-v3" rollout to finish: 0 of 1 updated replicas are available...
+error: deployment "account-service-v3" exceeded its progress deadline
+rollout exit=1 (non-zero expected: progress deadline 120s)
+
+== FIX: set image fintrack/app:v2 (exists on the node)
+deployment.apps/account-service-v3 image updated
+Waiting for deployment "account-service-v3" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "account-service-v3" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "account-service-v3" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "account-service-v3" rollout to finish: 1 old replicas are pending termination...
+deployment "account-service-v3" successfully rolled out
+rollout exit=0
+
+== AFTER
+NAME                                  READY   STATUS        RESTARTS   AGE
+account-service-v3-5fcc6584-fnpn5     1/2     Terminating   0          2m11s
+account-service-v3-6b9cc6c9c4-9h92r   2/2     Running       0          10s
+response: {"service": "account-service", "version": "v3"}
