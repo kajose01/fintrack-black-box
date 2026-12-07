@@ -1,0 +1,42 @@
+# oom 2026-12-07T08:26:46Z
+
+== BEFORE: apply broken/oom-ledger.yaml (memory limit 64Mi, AUTO_LEAK_MB=200)
+deployment.apps/ledger-service-v1 created
+NAME                                READY   STATUS             RESTARTS      AGE
+ledger-service-v1-b8bfd454d-mg2lg   1/2     CrashLoopBackOff   3 (32s ago)   75s
+ledger-service-v1-b8bfd454d-mg2lg lastReason=OOMKilled exit=137 restarts=3
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Mon, 07 Dec 2026 08:27:28 +0000
+      Finished:     Mon, 07 Dec 2026 08:27:29 +0000
+    Ready:          False
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  75s                default-scheduler  Successfully assigned fintrack/ledger-service-v1-b8bfd454d-mg2lg to ip-172-31-27-20
+  Normal   Pulled     74s                kubelet            spec.initContainers{istio-init}: Container image "docker.io/istio/proxyv2:1.31.1" already present on machine and can be accessed by the pod
+  Normal   Created    74s                kubelet            spec.initContainers{istio-init}: Container created
+  Normal   Started    74s                kubelet            spec.initContainers{istio-init}: Container started
+  Normal   Pulled     73s                kubelet            spec.initContainers{istio-proxy}: Container image "docker.io/istio/proxyv2:1.31.1" already present on machine and can be accessed by the pod
+  Normal   Created    73s                kubelet            spec.initContainers{istio-proxy}: Container created
+  Normal   Started    73s                kubelet            spec.initContainers{istio-proxy}: Container started
+  Normal   Pulled     33s (x4 over 72s)  kubelet            spec.containers{app}: Container image "fintrack/app:v1" already present on machine and can be accessed by the pod
+  Normal   Created    33s (x4 over 72s)  kubelet            spec.containers{app}: Container created
+  Normal   Started    33s (x4 over 72s)  kubelet            spec.containers{app}: Container started
+  Warning  Unhealthy  32s (x8 over 72s)  kubelet            spec.containers{app}: Readiness probe failed: HTTP probe failed with statuscode: 500
+  Warning  BackOff    25s (x6 over 68s)  kubelet            spec.containers{app}: Back-off restarting failed container app in pod ledger-service-v1-b8bfd454d-mg2lg_fintrack(59195e3e-bd5b-4b6d-8615-16af2492f54e)
+
+== FIX: raise memory limit to 384Mi
+deployment.apps/ledger-service-v1 resource requirements updated
+Waiting for deployment "ledger-service-v1" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ledger-service-v1" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ledger-service-v1" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "ledger-service-v1" rollout to finish: 1 old replicas are pending termination...
+deployment "ledger-service-v1" successfully rolled out
+rollout exit=0
+
+== AFTER
+NAME                               READY   STATUS    RESTARTS   AGE
+ledger-service-v1-9b9545cf-2sdcj   2/2     Running   0          40s
+ledger-service-v1-9b9545cf-2sdcj restarts=0

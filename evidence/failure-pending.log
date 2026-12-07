@@ -1,0 +1,38 @@
+# pending 2026-12-07T08:28:41Z
+
+== BEFORE: apply broken/mongo-pending.yaml (StorageClass fast-ssd missing; required anti-affinity)
+statefulset.apps/mongo-broken created
+NAME                                        STATUS    VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-mongo-broken-0   Pending                                                                        fast-ssd       <unset>                 25s
+NAME                            READY   AGE
+statefulset.apps/mongo-broken   0/2     25s
+NAME                                      READY   STATUS    RESTARTS       AGE
+pod/mongo-broken-0                        0/1     Pending   0              25s
+Events:
+  Type     Reason              Age               From                         Message
+  ----     ------              ----              ----                         -------
+  Warning  ProvisioningFailed  2s (x3 over 25s)  persistentvolume-controller  storageclass.storage.k8s.io "fast-ssd" not found
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  25s   default-scheduler  0/1 nodes are available: pod has unbound immediate PersistentVolumeClaims. not found
+(mongo-broken-1 is not created while -0 is Pending: StatefulSet starts pods in order)
+
+== FIX: delete broken set and PVC, apply fixed/mongo-fixed.yaml (local-path, preferred anti-affinity, uid 999)
+statefulset.apps "mongo-broken" deleted from fintrack namespace
+persistentvolumeclaim "data-mongo-broken-0" deleted from fintrack namespace
+statefulset.apps/mongo-fixed created
+Waiting for 2 pods to be ready...
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 2 new pods have been updated...
+rollout exit=0
+
+== AFTER
+NAME                                       STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/data-mongo-fixed-0   Bound    pvc-708274e9-a92c-4c6e-b1a7-ce404b675c79   1Gi        RWO            local-path     <unset>                 9s    Filesystem
+persistentvolumeclaim/data-mongo-fixed-1   Bound    pvc-3d7027d3-b297-42ce-8011-ed9546db2a51   1Gi        RWO            local-path     <unset>                 5s    Filesystem
+NAME                                      READY   STATUS    RESTARTS       AGE    IP            NODE              NOMINATED NODE   READINESS GATES
+pod/mongo-fixed-0                         1/1     Running   0              9s     10.42.0.123   ip-172-31-27-20   <none>           <none>
+pod/mongo-fixed-1                         1/1     Running   0              5s     10.42.0.125   ip-172-31-27-20   <none>           <none>
+1
