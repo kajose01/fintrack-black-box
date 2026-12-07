@@ -160,3 +160,20 @@ Reproduce with `scripts/guard-test.sh healthy|buggy`.
 - Branch protection rule, no bypass, force pushes and deletions off: `docs/screenshots/branch-protection-2.png`
 - Required check `secret-scan` failing on PR #9 (fake value, hooks bypassed): `docs/screenshots/ci-secret-scan-blocked.png`
 - Merge button disabled while the required check fails: `docs/screenshots/pr-merge-blocked.png`
+
+## Failure scenarios: before and after (Phase 2/3)
+
+Run with `scripts/failure-scenarios.sh capacity|misroute|imagepull|oom|pending`. Each run applies the broken manifest, captures symptoms, applies the fix, captures recovery, and cleans up. All **Executed** on this cluster.
+
+| Scenario | Symptom observed | Fix | Result after fix | Evidence |
+|---|---|---|---|---|
+| Canary misroute | 20/20 requests 503; `istioctl analyze` IST0173: subset v2 selects no pods (label `v2-canary` vs pod label `version=v2`) | `kubectl apply -f istio/30-routing.yaml` | 30/30 requests 200, split v1=26 v2=4, route 90/10 | `evidence/failure-misroute.log` |
+| ImagePullBackOff | `ErrImagePull` then `ImagePullBackOff` ("repository does not exist"); rollout failed at the 120 s deadline | image set to an existing tag | pod 2/2 Running; responded as account-service v3 | `evidence/failure-imagepull.log` |
+| OOMKilled | `OOMKilled`, exit 137, CrashLoopBackOff, 3 restarts; readiness probe returned 500 | memory limit raised from 64Mi to 384Mi | 2/2 Running, 0 restarts | `evidence/failure-oom.log` |
+| Pending (MongoDB) | PVC Pending: StorageClass `fast-ssd` not found; pod Pending ("unbound PersistentVolumeClaims") | `local-path` StorageClass, preferred anti-affinity, uid 999 (`fixed/mongo-fixed.yaml`) | both PVCs Bound, both pods 1/1 Running, ping ok | `evidence/failure-pending.log` |
+
+**Caveats.** The OOM fix works because the lab app leaks a fixed 200 MB; in a real service the leak must be found, not hidden by a bigger limit. The required anti-affinity cause of Pending was **not observed**: the second pod is never created while the first is Pending, so it is described, not demonstrated. With preferred anti-affinity both Mongo pods share the one node, so this setup gives no node-level spread.
+
+### Requests and limits against the EC2 node (`evidence/failure-capacity.log`)
+
+The node has 2 CPU and about 7.6 GiB memory allocatable. At capture time CPU requests were 1720m (86%) and memory requests 2508Mi (32%); CPU limits totalled 362% (overcommitted) and memory limits 60%. Live use was 175m CPU (8%) and 4103Mi memory (52%). CPU requests are the scheduling constraint, with about 280m free; each extra pod must fit there. Overcommitted CPU limits mean contention causes throttling, not eviction. This is a single-node lab, not a sizing recommendation.
