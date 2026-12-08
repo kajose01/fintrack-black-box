@@ -13,7 +13,7 @@ FinTrack shipped a release at 11:59 PM with env-var feature toggles, a canary of
 | 1 Git hygiene | bisect/revert/reflog on a reproduced bad release; secret purge + rotation; branch protection + CODEOWNERS; `release/YYYY.MM.N` tags; auto changelog; pre-commit/pre-push secret hooks **plus the same scan as a required CI check** | `scripts/phase1-simulate.sh`, `scripts/secret-scan.sh`, `.githooks/`, `.github/`, `scripts/protect-branch.sh`, `scripts/changelog.sh` |
 | 2 Jenkins | agent diagnosis (disk/overload/disconnect), resource-bounded controller + agent with auto-restart, pipeline with timeouts, notifications, approval gate, Istio-5xx rollback; rollback uses a recorded `last_good_image` (fixes tag mismatch); JCasC users + credentials | `Jenkinsfile`, `jenkins/`, `scripts/jenkins-diagnose.sh`, `scripts/rollback.sh`, `scripts/mark-release.sh` |
 | 3 K8s resilience | OOMKilled / ImagePull / Pending reproduced and fixed; limits, probes, `progressDeadlineSeconds`; Mongo StatefulSet storage + anti-affinity fix; ResourceQuota + LimitRange; canary label/subset fix; fault injection | `k8s/`, `broken/`, `chaos/`, `scripts/fault-injection.sh` |
-| 4 Istio | STRICT mTLS; 90/10 canary; retries(2)+timeout(3s) everywhere; circuit breaker on payment-service; Jaeger tracing frontend -> account -> payment; latency found and removed | `istio/`, `scripts/canary-guard.sh` |
+| 4 Istio | STRICT mTLS; 90/10 canary; retries(2)+timeout(3s) everywhere; circuit breaker on payment-service; Jaeger tracing frontend -> account -> payment; baseline trace captured; no latency problem reproduced | `istio/`, `scripts/canary-guard.sh` |
 | Bonus | Jenkins agent crash, secret hook bypass, 100% buggy canary; prevention designs | `scripts/chaos.sh`, `scripts/reconcile.sh`, `docs/REPORT.md` |
 
 Details, diagnosis commands and prevention measures: **[docs/REPORT.md](docs/REPORT.md)**.
@@ -111,7 +111,7 @@ Status key: **Executed** = run on this cluster, output saved in `evidence/`. **S
 | OOMKilled, ImagePullBackOff, Pending, canary mislabel | Broken manifests in `broken/` with fixes | Not re-executed (manifests and fixes provided) | `broken/` |
 | Jenkins pipeline | Stages, timeouts, approval, rollback logic | Not executed (design only; no Jenkins instance was run) | `Jenkinsfile`, `jenkins/` |
 | Branch protection and required checks | `main` requires a PR; required checks `secret-scan` and `validate`; branch must be up to date; no admin bypass | Executed (live settings checked on GitHub; see Git hygiene section) | `evidence/branch-protection-push-rejected.log`, `evidence/secret-bypass-test.log` |
-| Jaeger latency diagnosis | Payment-service latency identified from a trace | Not independently evidenced here | README description |
+| Jaeger latency diagnosis | Payment-service latency identified from a trace | Baseline trace only; no latency problem reproduced | `evidence/jaeger-latency.log` |
 
 ## Behavior notes
 - **Validator:** scans `istio/` and `k8s/`. It rejects a v2 weight above 25, missing timeout or retries, non-STRICT mesh mTLS, missing resource limits, unpinned image tags, and payment-service without outlier detection.
